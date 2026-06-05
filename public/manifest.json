@@ -1,0 +1,17 @@
+{
+  "name": "My Wardrobe",
+  "short_name": "Wardrobe",
+  "description": "私人电子衣橱与 Mock AI 造型师",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F7",
+  "theme_color": "#B77773",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/images/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

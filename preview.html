@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Wardrobe New Flow Preview</title>
+    <style>
+      :root {
+        --text: #352d31;
+        --bg: #fff9f7;
+        --surface: #f7ece8;
+        --selected: #eed8d0;
+        --muted: #817277;
+        --tint: #b77773;
+        --champagne: #e8d6b8;
+        --blush: #f3d8d5;
+        --border: #e8dcd8;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #fff9f7, #f8eee8 55%, #fffdfb);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      }
+      button { font: inherit; }
+      .stage { min-height: 100vh; display: grid; place-items: center; padding: 28px; }
+      .phone {
+        width: min(390px, 100%);
+        height: min(844px, calc(100vh - 56px));
+        min-height: 720px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 38px;
+        border: 1px solid rgba(232, 220, 216, 0.95);
+        background: var(--bg);
+        box-shadow: 0 24px 70px rgba(126, 87, 77, 0.18);
+      }
+      .view { display: none; height: 100%; overflow: auto; padding: 28px 18px 112px; }
+      .view.active { display: block; }
+      .header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; padding: 0 4px; }
+      h1, h2, p { margin: 0; }
+      h1 { font-size: 30px; line-height: 36px; font-weight: 820; }
+      h2 { font-size: 20px; font-weight: 820; }
+      .sub { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 19px; }
+      .count {
+        width: 48px; height: 48px; border-radius: 50%; flex: 0 0 auto;
+        display: grid; place-items: center; color: var(--tint); font-weight: 850;
+        background: var(--blush); border: 1px solid var(--border);
+      }
+      .categories { display: flex; gap: 8px; overflow-x: auto; padding: 0 4px 16px; scrollbar-width: none; }
+      .chip {
+        white-space: nowrap; border-radius: 999px; padding: 8px 13px;
+        color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+        font-size: 12px; font-weight: 760;
+      }
+      .chip.active { color: var(--text); background: var(--selected); border-color: var(--selected); }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .item {
+        overflow: hidden; border-radius: 18px; border: 1px solid var(--border);
+        background: var(--surface); padding-bottom: 10px; cursor: pointer;
+      }
+      .item-img { height: 112px; display: grid; place-items: center; position: relative; }
+      .item-img::before {
+        content: ""; position: absolute; top: 14px; width: 34px; height: 2px;
+        border-radius: 2px; background: rgba(255,255,255,.76);
+      }
+      .garment {
+        width: 54%; height: 48%; border: 1.5px solid rgba(255,255,255,.72);
+        border-radius: 22px 22px 10px 10px; background: rgba(255,255,255,.24);
+      }
+      .name { padding: 9px 9px 0; font-size: 12px; font-weight: 820; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cat { padding: 3px 9px 0; color: var(--muted); font-size: 10px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .upload-panel {
+        margin-top: 32px; min-height: 330px; border-radius: 30px; border: 1px solid var(--border);
+        background: var(--surface); display: grid; place-items: center; text-align: center; padding: 28px;
+      }
+      .plus-circle {
+        width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--selected); color: var(--tint); font-size: 40px; line-height: 1;
+      }
+      .detail { padding: 22px 24px 34px; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .back { border: 0; background: transparent; color: var(--tint); font-weight: 850; padding: 0; }
+      .detail-cat { color: var(--muted); font-size: 13px; font-weight: 760; }
+      .hero {
+        height: 380px; border-radius: 32px; display: grid; place-items: center; position: relative;
+      }
+      .hero::before {
+        content: ""; position: absolute; top: 42px; width: 88px; height: 3px;
+        background: rgba(255,255,255,.78); border-radius: 2px;
+      }
+      .hero .garment { width: 48%; height: 52%; border-width: 3px; border-radius: 54px 54px 24px 24px; }
+      .actions { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; margin-top: 18px; }
+      .primary-action, .secondary-action { height: 50px; border-radius: 25px; font-weight: 850; border: 0; }
+      .primary-action { color: white; background: var(--tint); }
+      .secondary-action { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+      .section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 32px 0 14px; }
+      .meta { color: var(--muted); font-size: 12px; font-weight: 750; }
+      .generation-panel { display:none; margin-top:16px; border-radius:24px; border:1px solid var(--border); background:var(--surface); padding:16px; gap:12px; align-items:center; grid-template-columns:48px 1fr; }
+      .generation-panel.active { display:grid; }
+      .loading-orb { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:var(--selected); color:var(--tint); font-size:22px; }
+      .pending-card { display:none; margin-top:16px; overflow:hidden; border-radius:26px; border:1px solid var(--border); background:var(--surface); }
+      .pending-card.active { display:block; }
+      .pending-img { height:260px; display:grid; place-items:center; }
+      .pending-info { padding:16px; }
+      .save-pending { width:100%; height:46px; margin-top:16px; border:0; border-radius:23px; color:white; background:var(--tint); font-weight:850; }
+      .outfit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .outfit-card { overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); }
+      .outfit-img { height: 210px; display: grid; place-items: center; }
+      .figure { display: grid; justify-items: center; }
+      .head { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.68); }
+      .body { width: 78px; height: 88px; margin-top: 7px; border-radius: 30px; border: 1.5px solid rgba(255,255,255,.72); background: rgba(255,255,255,.44); }
+      .skirt { width: 94px; height: 68px; margin-top: -7px; border-radius: 0 0 30px 30px; background: rgba(255,255,255,.32); }
+      .outfit-info { padding: 14px; }
+      .outfit-title { font-size: 14px; font-weight: 850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .thumbs { display: flex; gap: 6px; margin-top: 10px; }
+      .thumb { width: 26px; height: 26px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); }
+      .drawer-layer { display: none; position: absolute; inset: 0; z-index: 5; align-items: flex-end; background: rgba(53,45,49,.36); }
+      .drawer-layer.active { display: flex; }
+      .drawer { width: 100%; max-height: 88%; overflow: hidden; border-radius: 34px 34px 0 0; background: var(--bg); }
+      .drawer-handle { width: 44px; height: 5px; border-radius: 999px; background: rgba(129,114,119,.32); margin: 10px auto 16px; }
+      .drawer-head { display: flex; justify-content: space-between; gap: 16px; padding: 0 24px 16px; }
+      .close-drawer { border: 0; background: transparent; color: var(--tint); font-weight: 850; padding: 0; }
+      .drawer-scroll { max-height: 520px; overflow: auto; padding: 0 24px 16px; }
+      .drawer-section { margin-bottom: 22px; }
+      .drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+      .select-card { overflow: hidden; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); padding-bottom: 8px; }
+      .select-card.selected { background: var(--selected); border-color: var(--tint); }
+      .select-img { height: 92px; display: grid; place-items: center; }
+      .select-name { padding: 8px 8px 0; font-size: 11px; font-weight: 850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .select-meta { padding: 3px 8px 0; color: var(--muted); font-size: 10px; font-weight: 750; }
+      .drawer-footer { border-top: 1px solid var(--border); padding: 14px 24px 18px; }
+      .generate { width: 100%; height: 50px; border-radius: 25px; border: 0; color: white; background: var(--tint); font-weight: 850; }
+      .tabs {
+        position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, 1fr);
+        padding: 10px 16px 24px; border-top: 1px solid var(--border);
+        background: rgba(255,249,247,.94); backdrop-filter: blur(18px);
+      }
+      .tab {
+        border: 0; background: transparent; color: var(--muted); display: grid; justify-items: center;
+        gap: 5px; font-size: 12px; font-weight: 780;
+      }
+      .tab.active { color: var(--tint); }
+      .icon { font-size: 21px; }
+      @media (max-width: 520px) {
+        .stage { padding: 0; }
+        .phone { width: 100%; height: 100vh; min-height: 100vh; border: 0; border-radius: 0; }
+        .look { flex-basis: calc(100vw - 48px); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <div class="phone">
+        <section class="view active" id="home">
+          <div class="header">
+            <div>
+              <h1>衣橱</h1>
+              <p class="sub">点击任意单品，查看围绕它生成的搭配与历史。</p>
+            </div>
+            <div class="count">12</div>
+          </div>
+          <div class="categories">
+            <span class="chip active">全部</span><span class="chip">春秋上衣</span><span class="chip">春秋裤子</span><span class="chip">夏季上衣</span><span class="chip">夏季裤子</span><span class="chip">冬季上衣</span><span class="chip">冬季裤子</span><span class="chip">裙子</span><span class="chip">鞋子</span><span class="chip">包 / 帽子 / 围巾</span>
+          </div>
+          <div class="grid" id="grid"></div>
+        </section>
+
+        <section class="view" id="upload">
+          <h1>上传单品</h1>
+          <p class="sub">当前是静态占位页。后续会在这里接入拍照、相册选择和 AI 入库确认。</p>
+          <div class="upload-panel">
+            <div>
+              <div class="plus-circle">＋</div>
+              <h2 style="margin-top:16px">添加一件新衣服</h2>
+              <p class="sub">保持轻量入口，不在底部导航里放复杂功能。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view detail" id="detail">
+          <div class="topbar"><button class="back">返回衣橱</button><span class="detail-cat">春秋上衣</span></div>
+          <div class="hero" id="hero"><div class="garment"></div></div>
+          <div style="padding-top:24px">
+            <h1 id="detail-title">奶油针织衫</h1>
+            <p class="sub">默认展示已保存固定搭配。只有你主动选择时，才进入 AI/Mock 生成流程。</p>
+          </div>
+          <div class="actions">
+            <button class="primary-action" id="open-drawer">✨ 自己搭配</button>
+            <button class="secondary-action" id="auto-generate">🤖 AI 一键穿搭</button>
+          </div>
+          <div class="generation-panel" id="generation-panel"><div class="loading-orb">✨</div><div><h2 style="font-size:15px">正在生成 Mock 试穿图</h2><p class="sub">模拟 3-5 秒生成过程，不会调用真实 AI。</p></div></div>
+          <div class="pending-card" id="pending-card"><div class="pending-img" id="pending-img"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="pending-info"><h2 id="pending-title">手动搭配 4 件</h2><p class="sub" id="pending-sub">已根据选择的单品生成，满意后可保存。</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div><button class="save-pending" id="save-pending">保存该搭配</button></div></div>
+          <div class="section-title"><h2>已保存固定穿搭</h2><span class="meta" id="saved-count">6 套</span></div>
+          <div class="outfit-grid" id="outfit-grid">
+            <article class="outfit-card"><div class="outfit-img" style="background:#eed8d0"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">周一柔和通勤</p><p class="sub">今天保存</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article><article class="outfit-card"><div class="outfit-img" style="background:#e8d6b8"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">咖啡约会搭配</p><p class="sub">昨天保存</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article><article class="outfit-card"><div class="outfit-img" style="background:#f3d8d5"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">周末浅色出门</p><p class="sub">上周保存</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article><article class="outfit-card"><div class="outfit-img" style="background:#efe5da"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">午后美术馆</p><p class="sub">5 月 28 日</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article><article class="outfit-card"><div class="outfit-img" style="background:#ded6d4"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">轻正式晚餐</p><p class="sub">5 月 24 日</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article><article class="outfit-card"><div class="outfit-img" style="background:#f4e9e0"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">周末短途</p><p class="sub">5 月 20 日</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div></article>
+          </div>
+        </section>
+
+        <div class="drawer-layer" id="drawer-layer">
+          <div class="drawer">
+            <div class="drawer-handle"></div>
+            <div class="drawer-head"><div><h1>自己搭配</h1><p class="sub">已固定核心单品，可继续选择裤子、鞋子、包包等。</p></div><button class="close-drawer">关闭</button></div>
+            <div class="drawer-scroll" id="drawer-scroll"></div>
+            <div class="drawer-footer"><p class="sub" style="text-align:center;margin-bottom:8px">已选 1 件</p><button class="generate">确认搭配并生成试穿图</button></div>
+          </div>
+        </div>
+
+        <nav class="tabs">
+          <button class="tab active" data-view="home"><span class="icon">⌑</span><span>衣橱</span></button>
+          <button class="tab" data-view="upload"><span class="icon">＋</span><span>上传单品</span></button>
+        </nav>
+      </div>
+    </main>
+    <script>
+      const items = [
+        ["奶油针织衫", "春秋上衣", "#f0dad6"], ["雾粉衬衫", "春秋上衣", "#e8d6b8"],
+        ["香槟短外套", "春秋上衣", "#efe5da"], ["柔灰开衫", "春秋上衣", "#ded6d4"],
+        ["珍珠白上衣", "夏季上衣", "#f7ece8"], ["玫瑰米衬衫", "春秋上衣", "#eed8d0"],
+        ["亚麻直筒裤", "夏季裤子", "#e7d8c6"], ["暖灰毛呢裤", "冬季裤子", "#cfc6c4"],
+        ["象牙半裙", "裙子", "#f4e9e0"], ["浅杏乐福鞋", "鞋子", "#dec9ae"],
+        ["豆沙小方包", "包 / 帽子 / 围巾", "#ddb8b5"], ["香槟丝巾", "包 / 帽子 / 围巾", "#e8d6b8"]
+      ];
+      const grid = document.querySelector("#grid");
+      const hero = document.querySelector("#hero");
+      const detailTitle = document.querySelector("#detail-title");
+      const tabs = document.querySelectorAll(".tab");
+      const views = document.querySelectorAll(".view");
+      const tabbar = document.querySelector(".tabs");
+      function show(id) {
+        views.forEach((view) => view.classList.toggle("active", view.id === id));
+        tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.view === id));
+        tabbar.style.display = id === "detail" ? "none" : "grid";
+      }
+      items.forEach(([name, cat, color]) => {
+        const card = document.createElement("article");
+        card.className = "item";
+        card.innerHTML = `<div class="item-img" style="background:${color}"><div class="garment"></div></div><p class="name">${name}</p><p class="cat">${cat}</p>`;
+        card.addEventListener("click", () => { hero.style.background = color; detailTitle.textContent = name; show("detail"); });
+        grid.appendChild(card);
+      });
+      tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.view)));
+      document.querySelector(".back").addEventListener("click", () => show("home"));
+      const drawer = document.querySelector("#drawer-layer");
+      const generationPanel = document.querySelector("#generation-panel");
+      const pendingCard = document.querySelector("#pending-card");
+      const pendingImg = document.querySelector("#pending-img");
+      const pendingTitle = document.querySelector("#pending-title");
+      const pendingSub = document.querySelector("#pending-sub");
+      const outfitGrid = document.querySelector("#outfit-grid");
+      const savedCount = document.querySelector("#saved-count");
+      const colors = ["#eed8d0", "#e8d6b8", "#f3d8d5", "#efe5da", "#ded6d4", "#f4e9e0"];
+      let savedTotal = 6;
+      let pending = null;
+      function selectedCards() { return [...document.querySelectorAll(".select-card.selected")]; }
+      function generateMock(source) {
+        drawer.classList.remove("active");
+        pendingCard.classList.remove("active");
+        generationPanel.classList.add("active");
+        const selected = source === "auto" ? 4 + Math.floor(Math.random() * 2) : Math.max(1, selectedCards().length);
+        setTimeout(() => {
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          pending = { title: (source === "auto" ? "AI 盲盒搭配 " : "手动搭配 ") + selected + " 件", color };
+          pendingTitle.textContent = pending.title;
+          pendingSub.textContent = "已根据 " + selected + " 件单品生成。满意后可保存为固定穿搭。";
+          pendingImg.style.background = color;
+          generationPanel.classList.remove("active");
+          pendingCard.classList.add("active");
+        }, 3000 + Math.floor(Math.random() * 2000));
+      }
+      const drawerScroll = document.querySelector("#drawer-scroll");
+      const cats = [...new Set(items.map(([, cat]) => cat))];
+      cats.forEach((cat) => {
+        const section = document.createElement("section");
+        section.className = "drawer-section";
+        section.innerHTML = '<h2>' + cat + '</h2><div class="drawer-grid"></div>';
+        const grid = section.querySelector(".drawer-grid");
+        items.filter(([, itemCat]) => itemCat === cat).forEach(([name, , color], index) => {
+          const card = document.createElement("article");
+          card.className = "select-card" + (name === "奶油针织衫" ? " selected" : "");
+          card.innerHTML = '<div class="select-img" style="background:' + color + '"><div class="garment"></div></div><p class="select-name">' + name + '</p><p class="select-meta">' + (name === "奶油针织衫" ? "核心单品" : "点击选择") + '</p>';
+          card.addEventListener("click", () => card.classList.toggle("selected"));
+          grid.appendChild(card);
+        });
+        drawerScroll.appendChild(section);
+      });
+      document.querySelector("#open-drawer").addEventListener("click", () => drawer.classList.add("active"));
+      document.querySelector("#auto-generate").addEventListener("click", () => generateMock("auto"));
+      document.querySelector(".close-drawer").addEventListener("click", () => drawer.classList.remove("active"));
+      drawer.addEventListener("click", (event) => { if (event.target === drawer) drawer.classList.remove("active"); });
+      document.querySelector(".generate").addEventListener("click", () => generateMock("manual"));
+      document.querySelector("#save-pending").addEventListener("click", () => {
+        if (!pending) return;
+        savedTotal += 1;
+        savedCount.textContent = savedTotal + " 套";
+        const card = document.createElement("article");
+        card.className = "outfit-card";
+        card.innerHTML = '<div class="outfit-img" style="background:' + pending.color + '"><div class="figure"><div class="head"></div><div class="body"></div><div class="skirt"></div></div></div><div class="outfit-info"><p class="outfit-title">' + pending.title + '</p><p class="sub">刚刚生成</p><div class="thumbs"><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span><span class="thumb"></span></div></div>';
+        outfitGrid.prepend(card);
+        pendingCard.classList.remove("active");
+        pending = null;
+      });
+    </script>
+  </body>
+</html>
